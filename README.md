@@ -1,70 +1,76 @@
-# Getting Started with Create React App
+# News SPA
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React single-page app that shows top news headlines from India by category, using [NewsAPI](https://newsapi.org) and infinite scroll.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- A home page with general headlines and six category pages: Business, Entertainment, Health, Science, Sports and Technology.
+- One React Router route per page: `/`, `/business`, `/entertainment`, `/health`, `/science`, `/sports`, `/technology`.
+- Infinite scroll: each time you reach the bottom, 5 more articles load, until all results are shown.
+- A thin loading bar at the top of the page shows request progress.
+- Article cards show the image, title, description, publish date and author ("Unknown Author" if missing). A "Read More" button opens the full article in a new tab.
+- A fixed Bootstrap navbar that collapses into a menu on small screens.
+- The browser tab title shows the current category, e.g. `Sports - News SPA`.
 
-### `npm start`
+## Tech stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Versions as declared in `package.json`:
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- React `^17.0.2` and React DOM `^17.0.2` (class components)
+- React Router DOM `^5.2.0`
+- react-scripts `^4.0.3` (Create React App)
+- react-infinite-scroll-component `^6.1.0`
+- react-top-loading-bar `^2.1.0`
+- web-vitals `^1.1.2`
+- Testing Library: jest-dom `^5.15.1`, react `^11.2.7`, user-event `^12.8.3`
 
-### `npm test`
+Bootstrap 5.1.3 (CSS and JS) is loaded from the jsDelivr CDN in `public/index.html`, not installed through npm. News comes from the NewsAPI v2 `top-headlines` endpoint.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Getting started
 
-### `npm run build`
+You need Node.js and npm. Node 16 is recommended. react-scripts 4 uses webpack 4, which stops with `ERR_OSSL_EVP_UNSUPPORTED` on Node 17 and later. On newer Node versions, run `export NODE_OPTIONS=--openssl-legacy-provider` first.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+npm start        # dev server on http://localhost:3000
+npm run build    # production build in build/
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### NewsAPI key
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The app needs a NewsAPI key, and the free Developer plan is enough for local use. Put your key in `.env.local`, which is git-ignored:
 
-### `npm run eject`
+```text
+REACT_APP_NEWS_API_KEY=your_key_here
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+The code doesn't read this variable yet, because the key is written inline in the two request URLs in `src/Components/News.js`. Replace that inline value with `${process.env.REACT_APP_NEWS_API_KEY}`, then restart `npm start`.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project structure
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+```text
+public/
+  index.html          page template; loads Bootstrap from a CDN
+  manifest.json, robots.txt, logo192.png
+src/
+  index.js            renders <App />
+  App.js              router, top loading bar, one <News> route per category
+  Components/
+    Navbar.js         fixed navbar with the category links
+    News.js           fetches headlines from NewsAPI; infinite scroll
+    NewsItem.js       card for one article
+    Loading.js        spinner using loading.gif (not used)
+  breaking-news.jpg   (not used)
+  reportWebVitals.js, setupTests.js   Create React App defaults
+```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Limitations
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- The country is fixed to India (`country=in`) and only top headlines are shown. There is no search and no choice of source or country.
+- NewsAPI's free Developer plan accepts browser requests only from `localhost` and allows 100 requests a day. A deployed build won't load news on that plan. Every page visit and every scroll load counts as one request.
+- There is no backend, so the browser sends the key with every request. Create React App also builds `REACT_APP_*` variables into the JavaScript bundle, so anyone using the app can read the key.
+- There is no error handling. If a request fails (bad key, rate limit, network), no message appears and the page stays empty or goes blank.
+- There are no tests, only the default `setupTests.js`.
+- `News.js` imports `prop-types`, but `package.json` doesn't list it. It's only installed because other packages depend on it.
+- Articles without an image fall back to a placeholder that loads from a third-party site over plain HTTP.
+- Some leftovers remain from development: an unused spinner and image, commented-out Previous/Next buttons, and the default Create React App `manifest.json`, which points to icons that aren't in `public/`.
